@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" role="img" aria-label="Vault-graph map of the skill operation: 56 agent skills flowing from two origin clusters through a single source of truth to three runtimes and a public GitHub repo."><style>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820" role="img" aria-label="Vault-graph map of the skill operation: 56 agent skills flowing from two origin clusters through a single source of truth to three runtimes and a public GitHub repo."><style>
   text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   .sm-label--leaf { font-size: 8.5px; }
   .sm-label--core, .sm-label--hub, .sm-label--surface, .sm-label--runtime, .sm-label--repo {
