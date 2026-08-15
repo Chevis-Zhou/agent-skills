@@ -23,13 +23,14 @@ A skill is a markdown file that teaches the agent a repeatable process: when to 
 
 ## The map
 
-These 13 are the shareable core of a 56-skill operation. The full graph — authored and licensed skills flowing through one on-disk source of truth to every agent runtime that executes them:
+These 13 are the shareable core of a 56-skill operation. The full graph — authored and licensed skills flowing through one on-disk source of truth into the runtime that executes them, with the published set called out on the right:
 
-![Vault-graph of the 56-skill operation: two origin clusters (30 authored, 26 installed) feeding a single source-of-truth folder, which deploys to Claude Code, Claude.ai, and Antigravity, and publishes 13 skills to this repo](assets/skills-map.svg)
+![Vault-graph of the 56-skill operation: two origin clusters (30 authored, 26 installed) feeding a single source-of-truth folder, which deploys to Claude Code and publishes 13 skills to this repo](assets/skills-map.svg)
 
 - **AUTHORED · 30** — written from scratch. The teal ones are published here; the rest run private (client ops, health pipelines, personal records — the process patterns transfer, the configs don't).
-- **MATT POCOCK · 26** — engineering skills installed from [mattpocock/skills](https://github.com/mattpocock/skills) and symlinked, so upstream updates keep flowing. They deploy to every local runtime but are not republished — this repo only ships what I wrote. (`caveman` is the one hybrid: deprecated upstream, kept frozen and maintained locally since.)
-- **One SSOT, three runtimes** — every skill deploys from a single folder via hard links (Claude Code — its skill picker can't follow symlinks), plugin sync (Claude.ai chat), and a launchd mirror refreshed every 4 hours (Antigravity/Gemini). One edit updates every surface; no copy ever drifts.
+- **MATT POCOCK · 26** — engineering skills installed from [mattpocock/skills](https://github.com/mattpocock/skills) and symlinked, so upstream updates keep flowing. They deploy locally but are not republished — this repo only ships what I wrote. (`caveman` is the one hybrid: deprecated upstream, kept frozen and maintained locally since.)
+- **PUBLISHED · 13** — the roster on the right. Everything in this repo, MIT, installable as-is.
+- **One SSOT, one runtime** — every skill deploys from a single folder to `~/.claude/skills` via hard links (Claude Code's skill picker can't follow symlinks, and hard links propagate an edit by inode). One edit updates the live surface; no copy ever drifts.
 
 The interactive version — hover a node, its neighborhood lights up — lives at [cheviszhou.com/lab/skills-map](https://cheviszhou.com/lab/skills-map).
 
