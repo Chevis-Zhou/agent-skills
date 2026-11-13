@@ -1,13 +1,35 @@
 # agent-skills
 
-Skills I wrote for [Claude Code](https://claude.com/claude-code) and use daily. Copy anything — that's the point of publishing them.
+Reusable workflows for coding agents. Start with [`design`](skills/design/SKILL.md) for visual work or browse the catalogue for a specific task.
 
-A skill is a markdown file that teaches the agent a repeatable process: when to trigger, what steps to take, what output to produce. The value isn't the prose, it's the determinism — the same request takes the same path every time, instead of the agent improvising a new workflow per session.
+A skill gives the agent a repeatable process. Its description helps the agent decide when to load it. The rest of the file explains what to do and what to check before finishing.
+
+## Try `design`
+
+Copy the `skills/design/` folder into your project at `.claude/skills/design/` for [Claude Code](https://code.claude.com/docs/en/skills) or `.agents/skills/design/` for [Codex](https://learn.chatgpt.com/docs/build-skills). Open a session in that project and ask for a visual task in your own words.
+
+> Build a one-page website for a neighborhood tool library. Make borrowing a tool the main action, and make the page work well on a phone.
+
+The agent can select the skill from its description. You can also invoke it directly with `/design` in Claude Code or `$design` in Codex. The router can use specialists you already have installed and includes a workflow for each route that works on its own.
+
+### Optional tools and credits
+
+The `design` router is covered by this repo's [MIT license](LICENSE). These upstream tools are linked for separate installation and use under their own terms.
+
+| Tool | Upstream and terms |
+|---|---|
+| `frontend-design`, `canvas-design` | Anthropic ([frontend-design license](https://github.com/anthropics/skills/blob/main/skills/frontend-design/LICENSE.txt), [canvas-design license](https://github.com/anthropics/skills/blob/main/skills/canvas-design/LICENSE.txt), Apache-2.0). |
+| UI/UX Pro Max | NextLevelBuilder ([MIT](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/LICENSE)). |
+| `motion` | Motion team ([Motion AI Kit install guide and MIT terms](https://motion.dev/docs/ai-kit-install)). |
+| Impeccable | Paul Bakaus ([Apache-2.0](https://github.com/pbakaus/impeccable/blob/main/LICENSE)). |
+| Framer canvas and CMS | Framer ([MCP setup](https://www.framer.com/help/articles/getting-started-with-framer-mcp/), [MIT plugin source](https://github.com/framer/agent-plugins/blob/main/LICENSE)). Framer account and service terms apply to project access. |
+| `framercode` | [Framer code components and overrides](skills/framercode/SKILL.md), included here under MIT. |
 
 ## The skills
 
 | Skill | What it does |
 |---|---|
+| [`design`](skills/design/SKILL.md) | Routes new UI, design review, static artwork, animation, and Framer requests to the matching workflow. |
 | [`plan-pipeline`](skills/plan-pipeline/SKILL.md) | Splits big jobs into phased plan files with a recommended model + effort level per phase, then executes one phase per session with state tracking. My core working pattern for anything too large for one context window. |
 | [`wiki-ingest`](skills/wiki-ingest/SKILL.md) | Digestion engine for a local knowledge wiki. Raw notes, dropped files, or session conclusions go in; cross-referenced concept pages, manifests, and changelog entries come out. Four modes, detected from the input shape. |
 | [`capture`](skills/capture/SKILL.md) | Fast triage for stray input — classify into one of four buckets (draft, todo, client asset, reference), route, append, confirm in one line. Optimized for speed: at most one question, zero restructuring of the content. |
@@ -21,18 +43,7 @@ A skill is a markdown file that teaches the agent a repeatable process: when to 
 | [`token-session-kickstart`](skills/token-session-kickstart/SKILL.md) | Schedules a one-token remote session to fire exactly when the 5-hour usage window resets, so the next window starts immediately instead of on first manual use. |
 | [`framercode`](skills/framercode/SKILL.md) | Production rules for Framer code overrides and components — property controls, createStore state sharing, and the platform constraints that generic React advice gets wrong. |
 
-## The map
-
-These 13 are the shareable core of a 56-skill operation. The full graph — authored and licensed skills flowing through one on-disk source of truth into the runtime that executes them, with the published set called out on the right:
-
-![Vault-graph of the 56-skill operation: two origin clusters (30 authored, 26 installed) feeding a single source-of-truth folder, which deploys to Claude Code and publishes 13 skills to this repo](assets/skills-map.svg)
-
-- **AUTHORED · 30** — written from scratch. The teal ones are published here; the rest run private (client ops, health pipelines, personal records — the process patterns transfer, the configs don't).
-- **MATT POCOCK · 26** — engineering skills installed from [mattpocock/skills](https://github.com/mattpocock/skills) and symlinked, so upstream updates keep flowing. They deploy locally but are not republished — this repo only ships what I wrote. (`caveman` is the one hybrid: deprecated upstream, kept frozen and maintained locally since.)
-- **PUBLISHED · 13** — the roster on the right. Everything in this repo, MIT, installable as-is.
-- **One SSOT, one runtime** — every skill deploys from a single folder to `~/.claude/skills` via hard links (Claude Code's skill picker can't follow symlinks, and hard links propagate an edit by inode). One edit updates the live surface; no copy ever drifts.
-
-The interactive version — hover a node, its neighborhood lights up — lives at [cheviszhou.com/lab/skills-map](https://cheviszhou.com/lab/skills-map).
+`caveman` is adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT), where it has since been deprecated. The version here is maintained independently.
 
 ## How the system is designed
 
@@ -40,7 +51,7 @@ These are the patterns that took iteration to get right; the skills above are th
 
 **Trigger-phrase engineering.** A skill's `description` is a routing contract, not documentation. It enumerates the exact phrasings that should fire it — and, just as important, the near-misses that shouldn't ("be brief" is not `caveman`; a purchase question is not general research). Most skill bugs are trigger bugs.
 
-**Routers over mega-skills.** Broad domains get a thin router skill that classifies the request and hands off to a specialist (`capture` routes to four stores; my design entry point routes by output medium). Each specialist stays small enough to be predictable.
+**Routers.** One entry point can choose a workflow based on the request. `capture` routes incoming material by type, and `design` routes visual work by the requested output.
 
 **Skill chaining.** Skills name their siblings and hand off explicitly — `wiki-ingest` short-circuits to dedicated pipeline skills, `capture` defers to explicit destinations. The alternative (one skill re-implementing another's steps) drifts out of sync within weeks.
 
@@ -52,6 +63,6 @@ These are the patterns that took iteration to get right; the skills above are th
 
 ## Using these
 
-Drop any skill folder into `~/.claude/skills/` (Claude Code) or register it via your harness's skill mechanism. Skills with a `references/` folder need the whole folder. Anything written as `{placeholder}` or pointing at a config file expects your own values — each skill notes what to adapt.
+Copy the whole skill folder to your agent's skills directory. Skills written for a specific host may use commands or tools unique to that host. Check the skill's own instructions for required configuration and tools.
 
 MIT licensed. If you build something on top of one of these, I'd genuinely like to see it — [cheviszhou.com](https://cheviszhou.com).
