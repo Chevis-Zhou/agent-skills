@@ -5,7 +5,7 @@ description: "End-of-session audit that scans for uncaptured corrections, prefer
 
 # Session Audit
 
-A lightweight audit that runs at the end of any Cowork session. It catches things you told Cowork during the session that should be saved permanently so you never have to repeat them.
+A lightweight audit that runs at the end of any agent session. It catches things you told the agent during the session that should be saved permanently so you never have to repeat them.
 
 ## What This Skill Does
 
@@ -24,8 +24,8 @@ Read whichever of these were touched or relevant during the session. **Adapt thi
 
 | File | Purpose |
 |---|---|
-| Workspace-level `CLAUDE.md` | Repo-level rules and routing map |
-| `~/.claude/CLAUDE.md` | User-level identity, style, tech stack, ghostwriting voice |
+| Workspace-level `CLAUDE.md` / `AGENTS.md` | Repo-level rules and routing map |
+| User-level instructions (`~/.claude/CLAUDE.md` in Claude Code, `~/.codex/AGENTS.md` in Codex) | User-level identity, style, tech stack, ghostwriting voice |
 | Voice/style principles doc | Output/voice correction rules |
 | Active commitments / PM docs | Hard deadlines, sprints, strategic threads |
 | Domain PM docs (career, fitness, sleep, reading…) | Per-domain decisions and protocols |
@@ -38,9 +38,9 @@ Read whichever of these were touched or relevant during the session. **Adapt thi
 Go through the entire conversation from top to bottom. Look for four signal types:
 
 ### A. Corrections
-You fixed, rewrote, or rejected Cowork's output. Each correction reveals a rule for next time.
+You fixed, rewrote, or rejected the agent's output. Each correction reveals a rule for next time.
 
-**What to look for:** Moments where you edited Cowork's draft or said "no, do it this way." Ask: what underlying preference drove the change?
+**What to look for:** Moments where you edited the agent's draft or said "no, do it this way." Ask: what underlying preference drove the change?
 
 **Example:** You replaced "leverage" with "use." → Rule: "Never use the word 'leverage' in output."
 
@@ -55,7 +55,7 @@ You chose one option over another, set a deadline, or resolved an ambiguity that
 **Example:** "Let's go with TypeScript strict mode." "Skip the fitness audit until June."
 
 ### D. New Context
-You shared a fact about yourself, your work, or your world that Cowork didn't previously know.
+You shared a fact about yourself, your work, or your world that the agent didn't previously know.
 
 **Example:** "My new gym opens May 1." "The project deadline moved to June 15."
 
@@ -96,12 +96,12 @@ Use a routing table like this to send each finding to the correct file (fill in 
 | Finding type | Route to |
 |---|---|
 | Output style, tone, formatting, word bans | Voice/style principles doc |
-| Writing voice, ghostwriting rules | `~/.claude/CLAUDE.md` → voice section |
-| Tech stack preference, coding pattern, tool choice | `~/.claude/CLAUDE.md` → tech stack section |
+| Writing voice, ghostwriting rules | User-level instructions → voice section |
+| Tech stack preference, coding pattern, tool choice | User-level instructions → tech stack section |
 | Career decision, sprint change, hard deadline | Active-commitments PM doc |
 | Per-domain protocol decision (fitness, sleep, reading…) | That domain's PM doc |
 | Broad life decision (quarterly scope) | Quarterly review log (append at top) |
-| Repo-level rule | Workspace `CLAUDE.md` |
+| Repo-level rule | Workspace `CLAUDE.md` / `AGENTS.md` |
 | Client-specific preference | Note for manual addition to relevant skill KB file |
 
 ---

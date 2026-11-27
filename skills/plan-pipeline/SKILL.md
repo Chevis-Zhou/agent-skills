@@ -22,7 +22,9 @@ Parse the first word of the argument:
 
 **Input:** a topic description, a rough plan, or a path to an existing document to break down.
 
-**Output:** a plan file saved to `~/.claude/plans/{domain}-{intent}-{short-topic}.md`.
+**Output:** a plan file saved to `{plans-dir}/{domain}-{intent}-{short-topic}.md`.
+
+`{plans-dir}` defaults to `~/.claude/plans/` in Claude Code. On other hosts, or if the user keeps plans elsewhere, use the plans folder the user or project instructions name; if none is set, ask once and use `plans/` at the project root.
 
 ### Steps
 
@@ -37,6 +39,8 @@ Parse the first word of the argument:
 5. Print the path and the exact command to start Phase 1.
 
 ### Model + Effort Routing Table
+
+The table uses Claude model tiers. On another host, map each row to that host's equivalent tier (small / standard / frontier) and its reasoning-effort setting.
 
 | Phase type | Model | Effort | Examples |
 |---|---|---|---|
@@ -88,7 +92,7 @@ Rules:
 
 ## Mode 2: Run
 
-**Input:** a path to a plan file (e.g. `~/.claude/plans/agent-os-reflection-improvements.md`).
+**Input:** a path to a plan file (e.g. `{plans-dir}/agent-os-reflection-improvements.md`).
 
 ### Steps
 
@@ -106,7 +110,7 @@ Rules:
 
 8. Print the exact next command:
 
-        Next: /plan-pipeline run ~/.claude/plans/{filename}.md
+        Next: /plan-pipeline run {plans-dir}/{filename}.md
 
    Or if all phases are now complete: print the end-to-end verification section if one exists.
 

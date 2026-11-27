@@ -9,6 +9,8 @@ argument-hint: "the content to capture, or a path/description of what to capture
 Speed is the point. No negotiation, no restructuring, no summarizing back the content. Classify, route, append, confirm — one line.
 
 > **Adapt the routing table.** The buckets below are the four stores in my system — replace the destinations with your own (drafts folder, project TODOs, client inboxes, knowledge base). The pattern is what matters: a closed set of buckets, one destination each, ask at most one question.
+>
+> **First run:** if a destination below still contains a `{...-dir}` placeholder, ask once for that folder, write the answer into this table in place of the placeholder, then route.
 
 ## Classify
 
@@ -18,10 +20,10 @@ Match the input to exactly one bucket:
 |---|---|---|
 | **Article draft** | Long-form prose/idea on a design/dev/career topic, no specific project task attached | `{drafts-dir}/{slug}.md` — new file if the slug doesn't exist, else append with a `---` separator |
 | **Project todo** | A short task, bug, or backlog idea tied to a specific project | That project's `TODO.md`, appended under the relevant section (default: `## Someday` if no section fits). If the project isn't stated or obvious from content, ask once which project. |
-| **Client asset** | Content or a file tied to a named client | `{clients-dir}/<slug>/inbox/` (per your workspace registry's routing map) |
+| **Client asset** | Content or a file tied to a named client | `{clients-dir}/<slug>/inbox/` |
 | **Reference / knowledge** | An evergreen fact, concept, or thought worth preserving, not tied to any project or client | `{wiki-dir}/raw/{domain}/sources/` — infer domain from content; if ambiguous, check for the closest existing domain dir |
 
-If none of the four fit or the classification is genuinely ambiguous: ask ONE question naming the buckets, then proceed. After routing, add a row to your registry's routing map for the keyword/pattern that triggered the ambiguity — so the next capture of this shape doesn't need to ask.
+If none of the four fit or the classification is genuinely ambiguous: ask ONE question naming the buckets, then proceed. After routing, if your workspace keeps a routing map (a table of keyword → destination in its instructions), add a row for the keyword/pattern that triggered the ambiguity so the next capture of this shape doesn't need to ask. If it has none, mention the pattern in the confirm line instead of creating one.
 
 ## Route
 

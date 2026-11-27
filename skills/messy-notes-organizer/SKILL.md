@@ -28,9 +28,9 @@ reorganization, then a professional distillation.
 If the user pastes raw text directly into the chat, treat the entire pasted block as the input.
 
 ### Uploaded Files
-If the user uploads a `.txt` or `.md` file, read it from `/mnt/user-data/uploads/` using the
-appropriate tool. If the file content is already visible in the context window, use it directly
-without re-reading from disk.
+If the user uploads or points to a `.txt` or `.md` file, read it from wherever the host makes it
+available (the path the user gave, or the host's upload location). If the file content is already
+visible in the context window, use it directly without re-reading from disk.
 
 ### Multiple Inputs
 If the user provides several text blocks or files, concatenate them in the order provided and
@@ -145,8 +145,9 @@ Use this exact structure. Every section heading must appear, even if the content
 ## OUTPUT DELIVERY
 
 For inputs with meaningful length (roughly 5+ distinct points), produce a single `.md` file
-saved to `/mnt/user-data/outputs/` containing both Task 1 and Task 2 sections. Use
-`present_files` to share it.
+containing both Task 1 and Task 2 sections. Save it where the user asked; otherwise next to the
+source file, or in the current working directory for pasted input. If the host has a tool for
+presenting files to the user, use it; otherwise state the saved path.
 
 After presenting the file, add a brief inline note (1–2 sentences max) summarizing the count
 of topics, action items, and any `(unclear)` flags so the user knows what needs their attention

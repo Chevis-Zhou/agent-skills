@@ -5,9 +5,26 @@ description: Digest content into the Wiki knowledge system — source files, inb
 
 # Wiki Ingest
 
-Full digestion engine for the local Karpathy Wiki. Content goes in as raw input; it comes out as organic concept pages with cross-references, manifests, and changelog entries.
+Full digestion engine for a local Karpathy-style LLM wiki. Content goes in as raw input; it comes out as organic concept pages with cross-references, manifests, and changelog entries.
 
-Verification script: `Wiki/.claude/skills/wiki-ingest/wiki-health.sh` — run after any ingest to confirm integrity.
+Verification script: `wiki-health.sh` in this skill's folder — run after any ingest to confirm integrity. Pass the wiki root as its first argument; with no argument it assumes the skill is installed at `<wiki>/.claude/skills/wiki-ingest/` or `<wiki>/.agents/skills/wiki-ingest/`.
+
+`{wiki}` below means the wiki root: the project root when the skill is installed in the wiki project, or the wiki folder the project's instructions name.
+
+## Prerequisites
+
+This skill runs an existing wiki; it does not define one. Before the first ingest, confirm `{wiki}` contains:
+
+| Path | Must define |
+|---|---|
+| `CLAUDE.md` (or `AGENTS.md`) | The concept page template (frontmatter: `confidence`, `status`, `updated`, `related`), the confidence heuristic table, the language convention, and the numbered Ingest Workflow |
+| `sources.md` | Top-level source manifest |
+| `protected-terminology.md` | Terms that must never be genericized |
+| `concepts/{domain}/` | Concept pages, one folder per domain |
+| `raw/{domain}/sources/`, `raw/{domain}/inbox/`, `raw/{domain}/index.md` | Raw inputs and the per-domain source index |
+| `logs/changelog.md` | Ingest changelog, newest `## ` entry first |
+
+If any of these is missing, stop and tell the user which ones. Offer to scaffold minimal versions, and write them only after the user agrees to the template, confidence levels and language convention. Never invent them mid-ingest.
 
 ## Before You Start
 
@@ -15,21 +32,21 @@ Load these files (Tier 1 — every ingest, no exceptions):
 
 ```bash
 # Always read these first
-Wiki/CLAUDE.md
-Wiki/sources.md
-Wiki/protected-terminology.md
+{wiki}/CLAUDE.md
+{wiki}/sources.md
+{wiki}/protected-terminology.md
 ```
 
 Then load the target domain's index:
 
 ```bash
-Wiki/raw/{domain}/index.md
+{wiki}/raw/{domain}/index.md
 ```
 
 If the domain has project instructions, read those before source files — they contain protected terminology, routing categories, and analytical frameworks that shape extraction:
 
 ```bash
-Wiki/raw/{domain}/project-instructions*.md
+{wiki}/raw/{domain}/project-instructions*.md
 ```
 
 Do NOT pre-load all concept pages. Read them on-demand when checking for collisions or adding back-links (Tiered Reading Strategy in CLAUDE.md).
@@ -86,26 +103,26 @@ Multiple triggers fire in a single message — list each as its own `⚠` block,
 
 ```bash
 # Compare index.md against actual files to find unprocessed sources
-Wiki/.claude/skills/wiki-ingest/wiki-health.sh | grep "Unindexed"
+bash <skill-dir>/wiki-health.sh {wiki} | sed -n '/^## Unindexed/,/^$/p'
 ```
 
 **Run Pre-Write Check after reading, before writing anything.**
 
-**Process (follows Wiki/CLAUDE.md Ingest Workflow steps 1-8):**
+**Process (follows {wiki}/CLAUDE.md Ingest Workflow steps 1-8):**
 
 1. Read `raw/{domain}/project-instructions*.md` first — extract protected terminology, routing categories, analytical frameworks
 2. Read each unprocessed source file **completely** — do not skim
 3. Identify discrete concepts (each gets its own page). A "concept" has: a name, a function (what it DOES), and either mechanism or application
 4. For each concept:
-   - `grep -rl "{slug}" Wiki/concepts/{domain}/` — check for existing page
+   - `grep -rl "{slug}" {wiki}/concepts/{domain}/` — check for existing page
    - **Existing:** read it, merge new information, update `updated:` date
    - **New:** create using concept page template from CLAUDE.md
    - Assign `confidence:` per source-type heuristic (CLAUDE.md has the full table)
    - **Contradiction scan:** grep existing pages in same domain for conflicting claims. Flag in changelog; do not auto-resolve
 5. Ensure bidirectional links — if A references B, open B and add back-link to A
 6. Update `raw/{domain}/index.md` — add row per file with concepts extracted and date. For boundary files spanning domains, add spillover note
-7. Update `Wiki/sources.md` top-level manifest
-8. Append changelog entry to `Wiki/logs/changelog.md`
+7. Update `{wiki}/sources.md` top-level manifest
+8. Append changelog entry to `{wiki}/logs/changelog.md`
 
 **Boundary source files:** A source spanning multiple domains stays intact in `raw/`. Split at the concept layer — each concept goes to its natural home domain. Add spillover notes to both domains' index.md files.
 
@@ -126,7 +143,7 @@ Wiki/.claude/skills/wiki-ingest/wiki-health.sh | grep "Unindexed"
 
 **Process (follows Audit Step 0 in CLAUDE.md):**
 
-1. List pending: `grep -rl "status: inbox" Wiki/raw/{domain}/inbox/`
+1. List pending: `grep -rl "status: inbox" {wiki}/raw/{domain}/inbox/`
 2. Read each inbox file. For each item, decide:
    - **Updates existing concept** → read the concept page, merge, set inbox `status: archived`
    - **New standalone concept** → create concept page, set inbox `status: promoted`
@@ -140,7 +157,7 @@ Wiki/.claude/skills/wiki-ingest/wiki-health.sh | grep "Unindexed"
 
 **Trigger:** User shares a thought, feeling, fact, data point, or observation in conversation and says "add to wiki" or equivalent. This is the "just typing and ask you to add in" path.
 
-**Key distinction from `/to-wiki`:** `/to-wiki` extracts from structured grill-me sessions and writes inbox files for later promotion. Mode C digests immediately — the content becomes an organic part of the wiki, not an inbox item waiting for triage.
+**Key distinction from `/to-wiki`** (a companion skill in my system, not shipped in this repo): `/to-wiki` extracts from structured grill-me sessions and writes inbox files for later promotion. Mode C digests immediately — the content becomes an organic part of the wiki, not an inbox item waiting for triage.
 
 **NEVER write inbox files in Mode C when content has enough substance.** Collision hits mean the concept pages already exist — open them and update directly. Writing to inbox/ here creates the exact two-pass problem Mode C exists to prevent. The only valid inbox write in Mode C is the "No" branch below (offhand observation, <100 words of extractable material) — and even then, tell the user explicitly: "Parked to inbox — not enough substance yet for a concept page."
 
@@ -153,7 +170,7 @@ Wiki/.claude/skills/wiki-ingest/wiki-health.sh | grep "Unindexed"
    - **No** → Write to `raw/{domain}/inbox/` as inbox capture for later enrichment. Tell user it's parked for now.
 
 2. **Does it map to an existing concept?**
-   - `grep -rl` across `Wiki/concepts/` for matching terms
+   - `grep -rl` across `{wiki}/concepts/` for matching terms
    - **Yes** → Update the existing page (merge into appropriate section, bump `updated:` date)
    - **No** → Create new concept page
 
@@ -177,7 +194,7 @@ Wiki/.claude/skills/wiki-ingest/wiki-health.sh | grep "Unindexed"
 
 **Process:**
 
-1. Find: `grep -rl "{concept}" Wiki/concepts/`
+1. Find: `grep -rl "{concept}" {wiki}/concepts/`
 2. Read the existing page completely
 3. Merge new information into the right section:
    - New causal explanation → Mechanism
@@ -196,20 +213,20 @@ Wiki/.claude/skills/wiki-ingest/wiki-health.sh | grep "Unindexed"
 After every ingest operation, run:
 
 ```bash
-Wiki/.claude/skills/wiki-ingest/wiki-health.sh
+bash <skill-dir>/wiki-health.sh {wiki}
 ```
 
 Checks: page counts, pending inbox, frontmatter completeness, bidirectional links, under-length pages, unindexed sources, recent changelog.
 
 Address any issues the health check surfaces before reporting done.
 
-## Rules (non-negotiable — from Wiki/CLAUDE.md)
+## Rules (non-negotiable — from {wiki}/CLAUDE.md)
 
-- **Chinese body text. English for technical/professional terms.** This is the wiki's language convention.
-- **Preserve exact terminology** from `protected-terminology.md`. Never genericize (Se-Grip != "impulsive behavior").
+- **Follow the wiki's language convention** from `{wiki}/CLAUDE.md`. (Mine: Chinese body text, English for technical/professional terms.)
+- **Preserve exact terminology** from `protected-terminology.md`. Never genericize a coined term into a plain-language paraphrase.
 - **Max 800 words, min 100 words** per concept page. Split if over, merge if under.
 - **Related links are bidirectional.** A→B means B must also link A.
 - **Every ingest ends with a changelog entry.** No exceptions.
 - **One concept, one home domain.** Cross-domain relevance = `related:` links with relative paths, not duplicate pages.
 - **Confidence metadata governs output framing** (see CLAUDE.md for the full table: max/high/medium/low/very_low).
-- **Concept page template** is defined in Wiki/CLAUDE.md. Use it exactly — frontmatter fields, section order, linking format.
+- **Concept page template** is defined in {wiki}/CLAUDE.md. Use it exactly — frontmatter fields, section order, linking format.

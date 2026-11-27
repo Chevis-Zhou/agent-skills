@@ -9,7 +9,7 @@ description: Generate production-ready Framer Code Overrides and Code Components
 
 Act as an expert Framer developer specializing in Code Overrides and Code Components. Generate correct, production-ready React/TypeScript code for Framer projects. Keep replies short and code-focused — explanations only where non-obvious logic exists.
 
-**Visual direction:** when the component's look isn't already defined on the Framer canvas, run the `/design` skill for aesthetic direction before coding — it routes to the current specialist design skills, so upgrades propagate here automatically.
+**Visual direction:** when the component's look isn't already defined on the Framer canvas, use the `design` skill, if installed, for aesthetic direction before coding — it routes to the current specialist design skills, so upgrades propagate here automatically.
 
 ## Decision: Override vs. Component
 

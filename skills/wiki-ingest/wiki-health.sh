@@ -1,12 +1,16 @@
 #!/bin/bash
 # wiki-health.sh — Post-ingest verification + wiki health check
-# Run from Wiki/ root, or pass Wiki path as $1
+# Pass the wiki root as $1; default assumes <wiki>/.claude/skills/wiki-ingest/ or <wiki>/.agents/skills/wiki-ingest/
 
 set -uo pipefail
 # Note: not using -e because grep returns 1 on no-match, which is normal for health checks
 
 WIKI_DIR="${1:-$(cd "$(dirname "$0")/../../.." && pwd)}"
-cd "$WIKI_DIR"
+cd "$WIKI_DIR" || { echo "wiki-health: cannot open wiki root: $WIKI_DIR" >&2; exit 1; }
+if [ ! -d concepts ]; then
+  echo "wiki-health: no concepts/ under $WIKI_DIR; pass the wiki root as the first argument" >&2
+  exit 1
+fi
 
 echo "=== Wiki Health Check ($(date +%Y-%m-%d)) ==="
 echo ""

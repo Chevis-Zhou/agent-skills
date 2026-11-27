@@ -64,6 +64,11 @@ Start from `references/html-template.html`. Fill in ALL placeholders:
 | `{{QUESTION_BLOCKS}}` | All rendered question cards, in order |
 | `{{FORM_ID}}` | Kebab-case slug: `{client}-{purpose}-{YYYYMMDD}` — used for localStorage namespace |
 | `{{PAYLOAD_LABELS}}` | A JSON object `{ "field_name": "Q1 — Label", ... }` for every form field; drives the email/clipboard text payload |
+| `{{YOUR_EMAIL}}` | `INBOX_EMAIL` from `references/config.md` (mailto target) |
+| `{{YOUR_STUDIO}}` | `STUDIO_NAME` from `references/config.md` (footer brand) |
+| `{{YOUR_SITE_URL}}` | `SITE_URL` from `references/config.md` (footer brand link) |
+
+If any of those config values is still a placeholder (`you@example.com`, `REPLACE_ME`), ask the user once, save the answer to `references/config.md`, then continue.
 
 **Note on `{{PAYLOAD_LABELS}}`**: This must be valid JS object literal syntax (not a JSON string — it's injected directly into script). Example:
 ```js
@@ -143,6 +148,8 @@ Once you hit submit it comes straight to my inbox. Ping me if anything's unclear
 If no email MCP is available, output the email body as a code block for the user to paste into a new draft.
 
 ## Step 5 — Deployment reminder
+
+This step assumes the Vercel CLI is installed and logged in. If the user has said they host forms elsewhere, give that host's deploy step instead of the line below.
 
 After the HTML file is saved and the draft is created, **always** output this exact line at the end of the response:
 

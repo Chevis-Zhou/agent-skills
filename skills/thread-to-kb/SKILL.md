@@ -30,7 +30,7 @@ Confirm the target KB file before doing anything else. Order of preference:
 
 1. the user named it explicitly ("update `framercode.md`") → use that.
 2. Exactly one obvious KB file in the project/folder/repo context → use that, state it in one line: *"Updating `framercode/SKILL.md`."*
-3. Multiple plausible targets, or none visible → **stop and ask** which file. Do not guess. (the user's ambiguity protocol applies.)
+3. Multiple plausible targets, or none visible → **stop and ask** which file. Do not guess.
 
 ### Step 2 — Distill the thread
 
@@ -76,7 +76,7 @@ Match it. The update should read like the same author wrote it.
 Three delivery formats depending on context:
 
 - **Claude Project / Cowork**: output the full updated section(s) in a code block, clearly marked with the target filename and which section is changing. the user will paste it back.
-- **Claude Code repo (`.md` file accessible via filesystem)**: use `str_replace` or direct file edit on the actual file. Show a brief diff-style summary in the response.
+- **Claude Code repo (`.md` file accessible via filesystem)**: edit the actual file with the host's file-edit tool. Show a brief diff-style summary in the response.
 - **Google Drive / external doc** (target is a Google Doc, Notion page, or any destination outside Claude's filesystem): output the patch as **raw markdown text with no code fence wrapper**. This lets the user select-all and paste directly without stripping backtick fences. Use a horizontal rule (`---`) as the section divider if multiple patches are produced.
 
 If the user doesn't specify a target context and no KB file is visible in the project, ask whether the destination is Google Drive / external before producing output.
@@ -99,7 +99,7 @@ No celebration, no "let me know if you need anything else." BLUF, then stop.
 Target: <filename>
 Mode: <append | weave | correct>
 
-<the patch — full updated section, code block, or str_replace diff>
+<the patch — full updated section, code block, or file-edit diff>
 
 Summary:
 - <change 1>

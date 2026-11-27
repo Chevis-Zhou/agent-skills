@@ -9,6 +9,15 @@ Schedule a one-token remote Haiku session to fire at the exact moment the 5-hour
 
 Claude Pro/Max plans use a 5-hour rolling token window. By firing a minimal task the instant the window resets, the new clock starts immediately. When the user resumes real work, they're already partway into the next cycle — maximizing tokens available in any given burst.
 
+## Step 0: Load config
+
+Read `references/config.md`. It holds two account-specific values:
+
+- `ENVIRONMENT_ID` — the cloud environment the routine runs in (your Default environment at claude.ai/code).
+- `KICKSTART_MODEL` — the cheapest model ID your plan can run remotely.
+
+If either value is still `REPLACE_ME`, ask the user once for it, write it into `references/config.md`, and continue. Substitute both values wherever `<ENVIRONMENT_ID>` and `<KICKSTART_MODEL>` appear below.
+
 ## Step 1: Get the window end time
 
 The reset time is server-side only — no local file or API exposes it. Try these sources in order:
@@ -62,14 +71,14 @@ Use this body (generate a fresh lowercase v4 UUID for `events[].data.uuid`):
 
 ```json
 {
-  "name": "[util] token-kickstart HH:MM ET",
+  "name": "[util] token-kickstart HH:MM {local tz}",
   "run_once_at": "YYYY-MM-DDTHH:MM:SSZ",
   "enabled": true,
   "job_config": {
     "ccr": {
-      "environment_id": "env_01ThgKwovKTpvNexvtqNnE3S",
+      "environment_id": "<ENVIRONMENT_ID>",
       "session_context": {
-        "model": "claude-haiku-4-5-20251001",
+        "model": "<KICKSTART_MODEL>",
         "sources": [],
         "allowed_tools": []
       },
@@ -91,7 +100,7 @@ Use this body (generate a fresh lowercase v4 UUID for `events[].data.uuid`):
 
 Note the returned `trigger.id` — you'll need it in Step 4.
 
-**Naming convention:** always prefix with `[util]` so it's visually distinct from real work routines when reviewing at claude.ai/code/routines. Format: `[util] token-kickstart HH:MM ET`.
+**Naming convention:** always prefix with `[util]` so it's visually distinct from real work routines when reviewing at claude.ai/code/routines. Format: `[util] token-kickstart HH:MM {local tz}`.
 
 ## Step 4: Create the cleanup routine
 
@@ -110,14 +119,14 @@ Create this routine (replace `<kickstart_trigger_id>` with the ID from Step 3, a
 
 ```json
 {
-  "name": "[util] token-kickstart-cleanup HH:MM ET",
+  "name": "[util] token-kickstart-cleanup HH:MM {local tz}",
   "run_once_at": "<cleanup_at>",
   "enabled": true,
   "job_config": {
     "ccr": {
-      "environment_id": "env_01ThgKwovKTpvNexvtqNnE3S",
+      "environment_id": "<ENVIRONMENT_ID>",
       "session_context": {
-        "model": "claude-haiku-4-5-20251001",
+        "model": "<KICKSTART_MODEL>",
         "sources": [],
         "allowed_tools": ["RemoteTrigger"]
       },
@@ -156,9 +165,9 @@ Output both URLs:
 
 ## Notes
 
-- Model must be `claude-haiku-4-5-20251001` — cheapest, minimum token burn.
+- `<KICKSTART_MODEL>` should be the cheapest model your plan can run remotely, for minimum token burn.
 - `sources: []` and `allowed_tools: []` for the kickstart; cleanup needs `["RemoteTrigger"]`.
 - The 30-second buffer in `fire_at` ensures the window has fully reset before the task fires.
 - If the detected `time remaining` is under 3 minutes, warn the user — scheduling overhead may miss the window.
 - The cleanup routine fires 5 minutes after the kickstart and self-deletes both routines via the `[util] token-kickstart*` name pattern.
-- Environment ID `env_01ThgKwovKTpvNexvtqNnE3S` is the Default cloud environment for this account.
+- `<ENVIRONMENT_ID>` is the cloud environment the routine runs in; it is account-specific, so it lives in `references/config.md`, never in this file.

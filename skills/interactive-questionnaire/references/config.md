@@ -10,9 +10,18 @@ All form submissions (mailto + clipboard paths) address this inbox:
 INBOX_EMAIL = you@example.com
 ```
 
+## Footer brand
+
+Shown in the form footer (removed for white-label forms).
+
+```
+STUDIO_NAME = REPLACE_ME
+SITE_URL    = REPLACE_ME
+```
+
 ## Optional Formspree endpoint
 
-If you want true POST submissions instead of mailto, set up Formspree:
+The default template submits by mailto and clipboard and does not use this value. Set it only if you want true POST submissions instead, and ask the agent to wire the form to it:
 
 ```
 FORMSPREE_ENDPOINT = REPLACE_ME
@@ -25,7 +34,7 @@ FORMSPREE_ENDPOINT = REPLACE_ME
 3. Copy the endpoint URL — looks like `https://formspree.io/f/xabcdefg`
 4. Paste it above, replacing `REPLACE_ME`
 
-The first time this skill runs, it prompts for the endpoint if still `REPLACE_ME`, then saves it here so the next run doesn't ask again.
+Leave it as `REPLACE_ME` if you use the default mailto flow.
 
 ## Email signature (for the draft in Step 4)
 
@@ -39,18 +48,20 @@ you@example.com
 
 ## Default brand tokens
 
-These go at the top of the HTML template as CSS custom properties. They produce a clean, restrained, agency-grade neutral look — swap for your own brand.
+These match the `:root` block at the top of `html-template.html`. They produce a clean, restrained neutral look with the house-blue accent — swap for your own brand by editing both places.
 
 ```css
 :root {
   --bg:            #fafaf9;
   --bg-subtle:     #f5f5f4;
+  --bg-card:       #ffffff;
   --ink:           #0a0a0a;
   --ink-secondary: #525252;
   --ink-muted:     #a3a3a3;
   --border:        #e5e5e5;
   --border-hover:  #a3a3a3;
-  --accent:        #5b4ff5;
+  --accent:        #2563eb;
+  --accent-soft:   rgba(37, 99, 235, 0.08);
   --accent-ink:    #ffffff;
   --success:       #16a34a;
 
