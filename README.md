@@ -29,7 +29,8 @@ The `design` router is covered by this repo's [MIT license](LICENSE). These upst
 
 | Skill | What it does |
 |---|---|
-| [`design`](skills/design/SKILL.md) | Routes new UI, design review, static artwork, animation, and Framer requests to the matching workflow. |
+| [`design`](skills/design/SKILL.md) | Routes new UI, design review, website copies, static artwork, animation, and Framer requests to the matching workflow. |
+| [`copy-website-white-label`](skills/copy-website-white-label/SKILL.md) | Rebuilds a reference website, template or section as editable code at near-perfect UI and interaction fidelity, then white-labels it on request. Fidelity first: capture every width and state, build, compare against paired screenshots, freeze a verified baseline, and only then change the brand. Ships a pixel-diff helper that never rescales. |
 | [`plan-pipeline`](skills/plan-pipeline/SKILL.md) | Splits big jobs into phased plan files with a recommended model + effort level per phase, then executes one phase per session with state tracking. My core working pattern for anything too large for one context window. |
 | [`wiki-ingest`](skills/wiki-ingest/SKILL.md) | Digestion engine for a local knowledge wiki. Raw notes, dropped files, or session conclusions go in; cross-referenced concept pages, manifests, and changelog entries come out. Four modes, detected from the input shape. |
 | [`capture`](skills/capture/SKILL.md) | Fast triage for stray input — classify into one of four buckets (draft, todo, client asset, reference), route, append, confirm in one line. Optimized for speed: at most one question, zero restructuring of the content. |
@@ -52,6 +53,8 @@ These are the patterns that took iteration to get right; the skills above are th
 **Trigger-phrase engineering.** A skill's `description` is a routing contract, not documentation. It enumerates the exact phrasings that should fire it — and, just as important, the near-misses that shouldn't ("be brief" is not `caveman`; a purchase question is not general research). Most skill bugs are trigger bugs.
 
 **Routers.** One entry point can choose a workflow based on the request. `capture` routes incoming material by type, and `design` routes visual work by the requested output.
+
+**Order as a guardrail.** `copy-website-white-label` fixes its sequence: match the reference, verify it, freeze it, then adapt. Every change made before the baseline is frozen loses detail that is expensive to recover, so "improvements" wait even when the white-label pass is the real goal.
 
 **Skill chaining.** Skills name their siblings and hand off explicitly — `wiki-ingest` short-circuits to dedicated pipeline skills, `capture` defers to explicit destinations. The alternative (one skill re-implementing another's steps) drifts out of sync within weeks.
 
