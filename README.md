@@ -44,6 +44,8 @@ The `design` router is covered by this repo's [MIT license](LICENSE). These upst
 
 These are the patterns that took iteration to get right; the skills above are the evidence.
 
+![Map of the skill system: authored and installed skills meet in one source folder, Claude Code loads copies of them, and a subset is published to this repo](assets/skills-map.svg)
+
 **Trigger-phrase engineering.** A skill's `description` is a routing contract, not documentation. It enumerates the exact phrasings that should fire it — and, just as important, the near-misses that shouldn't ("be brief" is not `caveman`; a purchase question is not general research). Most skill bugs are trigger bugs.
 
 **Routers.** One entry point can choose a workflow based on the request. `design` routes visual work by the requested output, and sends copies of an existing site to `copy-website-white-label`.
