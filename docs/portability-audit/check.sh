@@ -26,7 +26,7 @@ for d in $P/.claude/skills/*/; do
   for r in $(grep -oE 'references/[A-Za-z0-9._-]+' $f | sort -u); do [ -e $d/$r ] || issues+=("missing $r"); done
   # sibling skill mentions not shipped
   for s in $(grep -oE '`/?[a-z][a-z0-9-]+`' $f | tr -d '`/' | sort -u); do
-    [ $n = design ] || [ $n = framercode ] && continue  # optional specialists, README-declared with fallback
+    [ $n = design ] || [ $n = framer-code-authoring ] && continue  # optional specialists, README-declared with fallback
     case $s in to-wiki|frontend-design|canvas-design|motion) [ -d $P/.claude/skills/$s ] || grep -q 'not shipped in this repo' $f || issues+=("sibling '$s' not shipped");; esac
   done
   # template placeholders documented

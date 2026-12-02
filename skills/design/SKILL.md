@@ -20,7 +20,7 @@ Use the requested output to choose a route. If the user names a specialist, foll
 | Poster, cover, or static artwork | Use `canvas-design` when available. Start with the composition, viewing size, and type hierarchy. Export and inspect the requested image or PDF at its intended size. |
 | Interface animation | Use `motion` when available. Decide what the movement communicates, use the project's animation stack, and check interruption and reduced-motion behavior. |
 | Framer canvas or CMS | Use the connected Framer tools for the project the user names. Follow Framer's setup guide if a connection is needed. |
-| Framer code component or override | Use `framercode` when available and check current Framer documentation for the APIs the component uses. |
+| Framer code component or override | Use `framer-code-authoring` when available and check current Framer documentation for the APIs the component uses. |
 
 Use a specialist through the host's skill mechanism or read its `SKILL.md` when the host exposes it as a file. If a specialist is missing, continue with the route above and the project's existing tools. For Framer changes that require a live connection, ask for the project or connection needed to proceed. Keep tool installation and project access under the user's control.
 

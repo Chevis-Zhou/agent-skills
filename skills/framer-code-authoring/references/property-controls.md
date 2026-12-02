@@ -1,3 +1,4 @@
+<!-- Defaults contract: read defaults.md for canvas vs runtime fallbacks. -->
 # Framer Property Controls — Full Reference
 
 Property controls expose component props in Framer's right-hand UI panel. Import them with:
@@ -105,15 +106,15 @@ value: {
 
 ## Image
 
-Image picker. Value arrives as a URL `string`.
+Use `ControlType.ResponsiveImage` for new code; it supplies `{src, srcSet, alt}`. Legacy `ControlType.Image` supplies a URL string and is deprecated.
 
 ```tsx
 image: {
-    type: ControlType.Image,
+    type: ControlType.ResponsiveImage,
 }
 ```
 
-Usage: `<img src={props.image} />`
+Provide a runtime image fallback as described in `defaults.md`, then render `<img src={image.src} srcSet={image.srcSet} alt={image.alt} />`. This control has no documented `defaultValue`.
 
 ---
 
@@ -138,13 +139,13 @@ Repeatable list of a single control type. Value arrives as an array.
 images: {
     type: ControlType.Array,
     control: {
-        type: ControlType.Image,
+        type: ControlType.ResponsiveImage,
     },
     maxCount: 5,
 }
 ```
 
-Usage: `props.images.map(img => <img src={img} />)`
+Use `const images = props.images ?? []` at runtime, then `images.map(image => <img src={image.src} srcSet={image.srcSet} alt={image.alt} />)`. Set the array control’s `defaultValue` to the matching image-object list when an initial item is needed.
 
 ---
 
@@ -164,14 +165,12 @@ myObject: {
 
 Usage: `props.myObject.opacity`, `props.myObject.tint`
 
-Default props must mirror the structure:
+Runtime defaults must merge partial objects; use matching control defaults:
 ```tsx
-MyComponent.defaultProps = {
-    myObject: {
-        opacity: 1,
-        tint: "#09F",
-    },
-}
+const DEFAULT_OBJECT = { opacity: 1, tint: "#09F" }
+// Inside the component:
+const myObject = { ...DEFAULT_OBJECT, ...props.myObject }
+// On ControlType.Object: defaultValue: DEFAULT_OBJECT
 ```
 
 ---
@@ -222,17 +221,15 @@ return <div style={{ ...font }}>{text}</div>
 return <div style={{ fontFamily: props.font.family, fontSize: props.font.size }}>
 ```
 
-### Default props for font
+### Runtime and panel defaults for font
+
+Use the documented font control default fields (`textAlign`, `fontSize`, `letterSpacing`, `lineHeight`, and `variant` for sans-serif). Keep any runtime CSS `fontFamily` fallback separate from the panel default; the control's font picker selects the family. See [Framer property controls](https://www.framer.com/developers/property-controls#font-controltype-font).
 
 ```tsx
-MyComponent.defaultProps = {
-    font: {
-        fontFamily: "Inter",
-        fontWeight: "Regular",
-        fontSize: 16,
-        lineHeight: "1.5em",
-    },
-}
+const DEFAULT_FONT = { fontSize: 16, lineHeight: "1.5em" }
+// Inside the component:
+const font = { ...DEFAULT_FONT, ...props.font }
+// On ControlType.Font: defaultValue: DEFAULT_FONT
 ```
 
 ### Full example
@@ -241,6 +238,8 @@ MyComponent.defaultProps = {
 import { addPropertyControls, ControlType } from "framer"
 import { motion } from "framer-motion"
 
+const DEFAULT_FONT = { fontSize: 16, lineHeight: "1.5em" }
+
 /**
  * @framerDisableUnlink
  * @framerIntrinsicWidth 300
@@ -248,9 +247,9 @@ import { motion } from "framer-motion"
  * @framerSupportedLayoutWidth any
  * @framerSupportedLayoutHeight any
  */
-
 export default function StyledText(props) {
-    const { text, font, textColor, style } = props
+    const { text = "Sample Text", textColor = "#000", style } = props
+    const font = { ...DEFAULT_FONT, ...props.font }
 
     return (
         <motion.div style={{ ...style, color: textColor, ...font }}>
@@ -259,23 +258,13 @@ export default function StyledText(props) {
     )
 }
 
-StyledText.defaultProps = {
-    text: "Sample Text",
-    font: {
-        fontFamily: "Inter",
-        fontWeight: "Regular",
-        fontSize: 16,
-        lineHeight: "1.5em",
-    },
-    textColor: "#000",
-}
-
 addPropertyControls(StyledText, {
-    text: { type: ControlType.String, title: "Text" },
+    text: { type: ControlType.String, title: "Text", defaultValue: "Sample Text" },
     font: {
         type: ControlType.Font,
         title: "Font",
         controls: "extended",
+        defaultValue: DEFAULT_FONT,
     },
     textColor: {
         type: ControlType.Color,

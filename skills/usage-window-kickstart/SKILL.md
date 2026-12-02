@@ -1,5 +1,5 @@
 ---
-name: token-session-kickstart
+name: usage-window-kickstart
 description: Schedules a minimal one-token remote Haiku session to fire at the exact moment the user's 5-hour Claude token window refreshes, so the new window starts immediately. Use whenever the user mentions their session is ending soon, wants to "kickstart" a new token window, says "my 5-hour session ends in X minutes", "schedule a session refresh", "kickstart my token window", or wants to maximize usable tokens per hour by pre-starting the next window.
 ---
 

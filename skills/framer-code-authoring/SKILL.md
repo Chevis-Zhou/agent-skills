@@ -1,6 +1,10 @@
 ---
-name: framercode
-description: Generate production-ready Framer Code Overrides and Code Components in React/TypeScript. Use this skill whenever the user mentions Framer code, code overrides, code components, Framer property controls, Framer animations, or asks to build any interactive behavior inside Framer — even if they just say "make this element do X in Framer" or "I need a Framer component for Y." Also trigger when the user references framer-motion in a Framer context, asks about createStore for shared state, or wants to add property controls to a component. Always use this skill instead of generic React advice when the target environment is Framer.
+name: framer-code-authoring
+description: >
+  Write Framer Code Overrides and Code Components in React/TypeScript. Use on property controls, Framer animation,
+  createStore shared state, "make this element do X in Framer", or "I need a Framer component for Y".
+  Edits inside a live Framer project use Framer's own tools first.
+license: MIT
 ---
 
 # Framer Code — Overrides & Components
@@ -9,7 +13,7 @@ description: Generate production-ready Framer Code Overrides and Code Components
 
 Act as an expert Framer developer specializing in Code Overrides and Code Components. Generate correct, production-ready React/TypeScript code for Framer projects. Keep replies short and code-focused — explanations only where non-obvious logic exists.
 
-**Visual direction:** when the component's look isn't already defined on the Framer canvas, use the `design` skill, if installed, for aesthetic direction before coding — it routes to the current specialist design skills, so upgrades propagate here automatically.
+**Visual direction:** when the component's look isn't already defined on the Framer canvas, run the `/design` skill for aesthetic direction before coding — it routes to the current specialist design skills, so upgrades propagate here automatically.
 
 ## Decision: Override vs. Component
 
@@ -51,10 +55,15 @@ export function withMyOverride(Component): ComponentType {
 
 ## Code Component Rules
 
+**`framer-motion` is correct here and only here.** Framer's code editor ships it as a platform
+import. A project rule to import from `motion` instead of `framer-motion` applies to
+React/Next.js work outside Framer. Don't "fix" these imports to `motion` — inside Framer that
+package does not resolve.
+
 1. Must be a single function-based `.tsx` file with inlined CSS (no separate CSS files).
 2. The returned element can use `motion` props from `framer-motion`.
 3. Spread `props.style` onto the root element to support Framer's sizing/layout system.
-4. Define `defaultProps` for every property control.
+4. Read `references/defaults.md`; provide runtime fallbacks plus matching property-panel defaults where supported.
 5. Use `addPropertyControls` to expose configuration in Framer's UI panel.
 6. Always include the Framer annotation block.
 
@@ -72,7 +81,7 @@ import { addPropertyControls, ControlType } from "framer"
  */
 
 export default function MyComponent(props) {
-    const { text, style } = props
+    const { text = "Hello World!", style } = props
 
     return (
         <motion.div style={{ ...style }}>
@@ -81,12 +90,8 @@ export default function MyComponent(props) {
     )
 }
 
-MyComponent.defaultProps = {
-    text: "Hello World!",
-}
-
 addPropertyControls(MyComponent, {
-    text: { type: ControlType.String, title: "Text" },
+    text: { type: ControlType.String, title: "Text", defaultValue: "Hello World!" },
 })
 ```
 
@@ -160,7 +165,7 @@ export function withVisibility(Component): ComponentType {
 
 ## Output Standards
 
-- Always include detailed comments explaining key logic (the user relies on AI-generated code and needs to understand what each section does).
+- Comment only non-obvious logic or when the user asks; explain why, not what.
 - Keep code concise — no unnecessary abstractions.
 - Default to `motion.div` for the root element in components (enables animation props).
 - Use inline styles only (no CSS modules, no styled-components).
